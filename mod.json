@@ -1,1 +1,10 @@
+{
+    "geode": "5.11.2",
+    "gd": { "win": "2.2081", "android": "2.2081", "mac": "2.2081", "ios": "2.2081" },
+    "id": "ann20p1.mode-stats",
+    "name": "Mode Stats",
+    "version": "v1.0.0",
+    "developer": "Ann20p1",
+    "description": "Muestra qué parte del nivel ocupa cada modo de juego."
+}
 
