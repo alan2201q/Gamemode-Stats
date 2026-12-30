@@ -1,69 +1,59 @@
+
 name: Build Mode Stats
+
 on:
   workflow_dispatch:
   push:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     name: GD ${{ matrix.version.gd }} - ${{ matrix.plat.target }}
+
     strategy:
       fail-fast: false
       matrix:
         version:
-          - { gd: "2.2081", geode: "5.11.2" }
-          - { gd: "2.2091", geode: "6.1.0" }
+          - gd: "2.2081"
+            geode: "5.11.2"
+          - gd: "2.2091"
+            geode: "6.1.0"
+
         plat:
-          - { os: windows-latest, target: Win64 }
-          - { os: macos-latest, target: MacOS }
-          - { os: macos-latest, target: iOS }
-          - { os: ubuntu-latest, target: Android32 }
-          - { os: ubuntu-latest, target: Android64 }
+          - os: windows-latest
+            target: Win64
+          - os: macos-latest
+            target: MacOS
+          - os: macos-latest
+            target: iOS
+          - os: ubuntu-latest
+            target: Android32
+          - os: ubuntu-latest
+            target: Android64
+
     runs-on: ${{ matrix.plat.os }}
+
     steps:
-      - name: Crear los archivos del mod
-        shell: bash
-        env:
-          GD_VER: ${{ matrix.version.gd }}
-          GEODE_VER: ${{ matrix.version.geode }}
-        run: |
-          mkdir -p mod/src
-          cat > mod/src/main.cpp <<'FIN_CPP'
-          #include <Geode/Geode.hpp>
-          #include <Geode/modify/LevelInfoLayer.hpp>
-          #include <Geode/modify/LevelPage.hpp>
-          #include <algorithm>
-          #include <cstdlib>
+      - name: Checkout
+        uses: actions/checkout@v4
 
-          using namespace geode::prelude;
+      # Aquí conserva tu paso que genera main.cpp,
+      # mod.json y CMakeLists.txt.
 
-          namespace {
-              constexpr int MODES = 8;
-              char const* NAMES[MODES] = {"Cubo", "Nave", "Bola", "UFO", "Wave", "Robot", "Araña", "Swing"};
-              char const* ICONS[MODES] = {
-                  "gj_iconBtn_off_001.png", "gj_shipBtn_off_001.png", "gj_ballBtn_off_001.png",
-                  "gj_birdBtn_off_001.png", "gj_dartBtn_off_001.png", "gj_robotBtn_off_001.png",
-                  "gj_spiderBtn_off_001.png", "gj_swingBtn_off_001.png"
-              };
-              // Unidades por segundo: 0.5x, 1x, 2x, 3x, 4x
-              constexpr float SPEEDS[5] = {251.16f, 311.58f, 387.42f, 468.f, 576.f};
+      - name: Build Geode mod
+        id: build
+        uses: geode-sdk/build-geode-mod@main
+        with:
+          path: mod
+          sdk: ${{ matrix.version.geode }}
+          target: ${{ matrix.plat.target }}
+          build-config: Release
 
-              struct Portal { float x; bool isSpeed; int value; };
-              struct Section { int mode; float start; float end; }; // segundos
-              struct Analysis { std::vector<Section> sections; float total = 0.f; };
-
-              int modeFromID(int id) {
-                  switch (id) {
-                      case 12: return 0;   case 13: return 1;   case 47: return 2;
-                      case 111: return 3;  case 660: return 4;  case 745: return 5;
-                      case 1331: return 6; case 1933: return 7; default: return -1;
-                  }
-              }
-
-              int speedFromID(int id) {
-                  switch (id) {
-                      case 200: return 0;  case 201: return 1;  case 202: return 2;
-                      case 203: return 3;  case 1334: return 4; default: return -1;
-                  }
-              }
-
-              std::vector
+      - name: Upload .geode
+        uses: actions/upload-artifact@v4
+        with:
+          name: ModeStats-GD-${{ matrix.version.gd }}-${{ matrix.plat.target }}
+          path: ${{ steps.build.outputs.build-output }}
+          if-no-files-found: error
