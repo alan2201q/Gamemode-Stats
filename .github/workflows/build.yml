@@ -25,7 +25,7 @@ jobs:
           - os: windows-latest
             target: Win64
           - os: macos-latest
-            target: iOS 
+            target: iOS
 
     runs-on: ${{ matrix.plat.os }}
 
@@ -33,8 +33,48 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # Aquí conserva tu paso que genera main.cpp,
-      # mod.json y CMakeLists.txt.
+      - name: Crear los archivos del mod
+        shell: bash
+        env:
+          GD_VER: ${{ matrix.version.gd }}
+          GEODE_VER: ${{ matrix.version.geode }}
+        run: |
+          mkdir -p mod/src
+
+          cat > mod/mod.json <<EOF
+          {
+            "geode": "$GEODE_VER",
+            "gd": {
+              "win": "$GD_VER",
+              "ios": "$GD_VER"
+            },
+            "id": "com.alan2201q.modestats",
+            "name": "Mode Stats",
+            "version": "1.0.0",
+            "developer": "alan2201q",
+            "description": "Mode Stats for Geometry Dash."
+          }
+          EOF
+
+          cat > mod/CMakeLists.txt <<'EOF'
+          cmake_minimum_required(VERSION 3.21)
+          project(ModeStats)
+
+          add_library(${PROJECT_NAME} SHARED
+              src/main.cpp
+          )
+
+          setup_geode_mod(${PROJECT_NAME})
+          EOF
+
+          cat > mod/src/main.cpp <<'FIN_CPP'
+          #include <Geode/Geode.hpp>
+
+          using namespace geode::prelude;
+
+          // Aquí debe ir el código C++ completo de Mode Stats.
+
+          FIN_CPP
 
       - name: Build Geode mod
         id: build
