@@ -25,13 +25,7 @@ jobs:
           - os: windows-latest
             target: Win64
           - os: macos-latest
-            target: MacOS
-          - os: macos-latest
-            target: iOS
-          - os: ubuntu-latest
-            target: Android32
-          - os: ubuntu-latest
-            target: Android64
+            target: iOS 
 
     runs-on: ${{ matrix.plat.os }}
 
